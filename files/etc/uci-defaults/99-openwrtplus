@@ -1,0 +1,38 @@
+#!/bin/sh
+# 首次开机默认设置（只在首次启动/恢复出厂后执行一次）
+# LAN 网段：预填 192.168.2.1 只是初始值，在 LuCI「网络→接口」里随时可改，
+# 改完记得同步 strictmode 的受保护网段。
+
+uci -q batch <<'EOF'
+set network.lan.ipaddr='192.168.2.1'
+set network.lan.netmask='255.255.255.0'
+set system.@system[0].timezone='CST-8'
+set system.@system[0].zonename='Asia/Shanghai'
+set luci.main.lang='zh_cn'
+set luci.main.mediaurlbase='/luci-static/argon'
+commit network
+commit system
+commit luci
+EOF
+
+# Argon 深色模式（luci-app-argon-config 不在 feed 里，直接写 argon 配置）
+touch /etc/config/argon
+uci -q batch <<'EOF'
+set argon.@argon[0]=argon
+set argon.@argon[0].mode='dark'
+commit argon
+EOF
+
+# FullCone NAT（游戏/PT 的 NAT1，配合 UPnP）
+uci -q set firewall.@defaults[0].fullcone='1'
+uci -q commit firewall
+
+# 严格模式默认启用；LuCI 保存 strictmode 配置时自动重启服务使规则即时生效
+/etc/init.d/strictmode enable 2>/dev/null
+uci -q batch <<'EOF'
+set ucitrack.strictmode=strictmode
+set ucitrack.strictmode.init=strictmode
+commit ucitrack
+EOF
+
+exit 0
