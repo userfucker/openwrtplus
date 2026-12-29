@@ -40,5 +40,22 @@ echo "已切换，运行 apk update 验证"
 EOS
 chmod +x files/usr/sbin/switch-apk-mirror
 
+# 3. Dockerman 提到左侧一级菜单，标题 Docker（2026-12-29 用户要求）
+# 上游 luci-app-dockerman（JS 版）menu.d 键名全是 admin/services/dockerman/*，
+# view JS 仅 common.js 一处硬编码 L.url('admin/services/dockerman')。
+# 整体迁到 admin/docker/*：menu.d + common.js 一起 sed，子页/接口路径同步迁移；
+# ACL（luci-app-dockerman）不变。文件不存在时跳过，不让构建失败。
+DM_MENU="feeds/luci/applications/luci-app-dockerman/root/usr/share/luci/menu.d/luci-app-dockerman.json"
+DM_COMMON="feeds/luci/applications/luci-app-dockerman/htdocs/luci-static/resources/dockerman/common.js"
+if [ -f "$DM_MENU" ]; then
+	sed -i 's#admin/services/dockerman#admin/docker#g; s#"title": "Dockerman JS"#"title": "Docker"#; s#"order": "60"#"order": 35#' "$DM_MENU"
+	echo "dockerman menu -> admin/docker"
+else
+	echo "WARN: $DM_MENU not found, dockerman menu unchanged"
+fi
+if [ -f "$DM_COMMON" ]; then
+	sed -i "s#admin/services/dockerman#admin/docker#g" "$DM_COMMON"
+fi
+
 echo "diy-part2 done"
 find files -type f | sort
