@@ -2,7 +2,7 @@ config strictmode 'main'
 	option enabled '1'
 	# 受保护网段：可增删多条 CIDR 或单 IP（单 IP 写成 x.x.x.x/32 或直接 x.x.x.x）
 	# 预填值只是初始示例，改成你自己的局域网段，保存后执行 /etc/init.d/strictmode restart 即时生效
-	list protected_net '192.168.2.0/24'
+	list protected_net '192.168.100.0/24'
 	# 受保护的 IPv6 前缀（可空；填了才对这些源做 IPv6 防泄漏）
 	# list protected_net6 'fd00::/8'
 	# 节点健康检查间隔（秒）

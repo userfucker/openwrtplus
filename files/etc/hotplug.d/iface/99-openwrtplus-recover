@@ -1,0 +1,16 @@
+#!/bin/sh
+# 网络重启/改 LAN IP 后自动拉起被冲掉的服务（2026-12-29 虚拟机实测：
+# 改 LAN IP 后 dockerd 退出、ttyd 绑旧 IP 拒绝连接）
+[ "$ACTION" = "ifup" ] || exit 0
+[ "$INTERFACE" = "lan" ] || exit 0
+
+# ttyd 绑 LAN IP，地址变了必须重启跟过来
+[ -x /etc/init.d/ttyd ] && /etc/init.d/ttyd restart >/dev/null 2>&1
+
+# dockerd 若已退出则拉起（正常运行不打扰容器）
+if [ -x /etc/init.d/dockerd ]; then
+	if ! /etc/init.d/dockerd status >/dev/null 2>&1; then
+		/etc/init.d/dockerd restart >/dev/null 2>&1
+	fi
+fi
+exit 0

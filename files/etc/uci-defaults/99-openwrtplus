@@ -1,10 +1,10 @@
 #!/bin/sh
 # 首次开机默认设置（只在首次启动/恢复出厂后执行一次）
-# LAN 网段：预填 192.168.2.1 只是初始值，在 LuCI「网络→接口」里随时可改，
+# LAN 网段：预填 192.168.100.1 只是初始值，在 LuCI「网络→接口」里随时可改，
 # 改完记得同步 strictmode 的受保护网段。
 
 uci -q batch <<'EOF'
-set network.lan.ipaddr='192.168.2.1'
+set network.lan.ipaddr='192.168.100.1'
 set network.lan.netmask='255.255.255.0'
 set system.@system[0].timezone='CST-8'
 set system.@system[0].zonename='Asia/Shanghai'
@@ -49,5 +49,36 @@ uci -q set frpc.@frpc[0].enabled='0'
 uci -q commit frpc
 uci -q set frps.@frps[0].enabled='0'
 uci -q commit frps
+
+
+# root 密码预设为 1（用户要求，省去每次手动设；仓库公开，真机装好后请改）
+printf '1\n1\n' | passwd root >/dev/null 2>&1
+
+# DDNS 默认关闭（没配域名时空跑无意义，要用时 LuCI 手动开）
+/etc/init.d/ddns disable 2>/dev/null
+
+# PassWall 预置：开机延时 10 秒（默认 60）；规则每周一 05:00 自动更新
+# 键名核对上游 0_default_config / rule.lua：global_delay.start_delay、
+# global_rules.auto_update/week_update(1=周一)/time_update/*_update
+if [ -f /etc/config/passwall ]; then
+	uci -q batch <<'EOF2'
+set passwall.@global_delay[0].start_delay='10'
+set passwall.@global_rules[0].auto_update='1'
+set passwall.@global_rules[0].week_update='1'
+set passwall.@global_rules[0].time_update='5'
+set passwall.@global_rules[0].gfwlist_update='1'
+set passwall.@global_rules[0].chnroute_update='1'
+set passwall.@global_rules[0].chnroute6_update='1'
+set passwall.@global_rules[0].chnlist_update='1'
+set passwall.@global_rules[0].geoip_update='0'
+set passwall.@global_rules[0].geosite_update='0'
+commit passwall
+EOF2
+fi
+
+# Docker 数据区：剩余空间建数据分区挂 /opt（已有分区只挂不格式化）
+[ -x /usr/sbin/openwrtplus-data-partition ] && /usr/sbin/openwrtplus-data-partition
+uci -q set dockerd.globals.data_root='/opt/docker/'
+uci -q commit dockerd
 
 exit 0
