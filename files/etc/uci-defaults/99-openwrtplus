@@ -35,4 +35,19 @@ set ucitrack.strictmode.init=strictmode
 commit ucitrack
 EOF
 
+# 坏源剔除：istore/video 两个附加源在镜像站文件不完整，
+# apk update 会报 unexpected end of file（2026-12-29 虚拟机实测），主源不受影响。
+# iStore 本体已装在固件里，删的只是它的软件源条目。
+[ -f /etc/apk/repositories.d/distfeeds.list ] && \
+	sed -i '/istore/d; /video/d' /etc/apk/repositories.d/distfeeds.list
+
+# frp 默认关闭：frpc/frps 出厂默认启用，frps 监听 7000、frpc 带默认 ssh 代理，
+# 路由器上默认开着不安全（2026-12-29 日志实测）。需要时在 LuCI 服务里手动启用。
+/etc/init.d/frpc disable 2>/dev/null
+/etc/init.d/frps disable 2>/dev/null
+uci -q set frpc.@frpc[0].enabled='0'
+uci -q commit frpc
+uci -q set frps.@frps[0].enabled='0'
+uci -q commit frps
+
 exit 0
