@@ -9,7 +9,9 @@ WS="${GITHUB_WORKSPACE:-$(cd "$(dirname "$0")/.." && pwd)}"
 mkdir -p files
 cp -a "$WS/files/." files/
 chmod +x files/etc/init.d/strictmode files/usr/sbin/strictmode-apply \
-	files/etc/uci-defaults/99-openwrtplus
+	files/etc/uci-defaults/99-openwrtplus files/usr/bin/menu \
+	files/usr/sbin/openwrtplus-data-partition \
+	files/etc/hotplug.d/iface/99-openwrtplus-recover
 
 # 2. apk 软件源：构建系统自动生成 distfeeds.list（带签名密钥，
 #    大陆默认前缀 mirrors.vsean.net/openwrt）。这里只放一个换源脚本，
