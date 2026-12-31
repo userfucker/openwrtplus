@@ -1,8 +1,22 @@
 #!/bin/sh
 # 网络重启/改 LAN IP 后自动拉起被冲掉的服务（2026-12-29 虚拟机实测：
 # 改 LAN IP 后 dockerd 退出、ttyd 绑旧 IP 拒绝连接）
+# Docker DNS 动态跟随 LAN IP（2026-12-31）：桥接容器默认拿到 8.8.8.8
+# 会被严格模式拦下解析不了，改成路由器自己走 PassWall 分流。
 [ "$ACTION" = "ifup" ] || exit 0
 [ "$INTERFACE" = "lan" ] || exit 0
+
+# 同步 Docker DNS = 当前 LAN IP，变了才重启 dockerd 生效
+LAN_IP="$(uci -q get network.lan.ipaddr)"
+if [ -n "$LAN_IP" ] && [ -x /etc/init.d/dockerd ]; then
+	CUR_DNS="$(uci -q get dockerd.globals.dns)"
+	if [ "$CUR_DNS" != "$LAN_IP" ]; then
+		uci -q delete dockerd.globals.dns
+		uci -q add_list dockerd.globals.dns="$LAN_IP"
+		uci -q commit dockerd
+		/etc/init.d/dockerd restart >/dev/null 2>&1
+	fi
+fi
 
 # ttyd 绑 LAN IP，地址变了必须重启跟过来
 [ -x /etc/init.d/ttyd ] && /etc/init.d/ttyd restart >/dev/null 2>&1

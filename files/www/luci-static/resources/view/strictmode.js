@@ -11,13 +11,13 @@ return view.extend({
 	render: function() {
 		var m, s, o;
 
-		m = new form.Map('strictmode', _('防泄漏严格模式'),
+		m = new form.Map('strictmode', _('Claude防泄漏模式'),
 			_('PassWall 节点断开时，受保护网段的境外流量直接丢弃，不回退直连泄漏真实 IP；国内直连和局域网互访不受影响。原理见仓库 docs/strictmode.md。'));
 
 		s = m.section(form.NamedSection, 'main', 'strictmode', _('设置'));
 		s.addremove = false;
 
-		o = s.option(form.Flag, 'enabled', _('启用严格模式'));
+		o = s.option(form.Flag, 'enabled', _('启用Claude防泄漏模式'));
 		o.default = o.enabled;
 		o.rmempty = false;
 

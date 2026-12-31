@@ -1,1 +1,1 @@
-{"luci-app-strictmode":{"description":"防泄漏严格模式配置","read":{"uci":["strictmode"]},"write":{"uci":["strictmode"]}}}
+{"luci-app-strictmode":{"description":"Claude防泄漏模式配置","read":{"uci":["strictmode"]},"write":{"uci":["strictmode"]}}}
